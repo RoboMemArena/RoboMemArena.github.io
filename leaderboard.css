@@ -640,6 +640,30 @@ tbody tr:hover {
   color: #526071;
 }
 
+.unverified-settings {
+  margin-top: 8px;
+}
+
+.unverified-settings summary {
+  color: #176191;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.unverified-settings ul {
+  margin: 8px 0;
+  padding-inline-start: 18px;
+}
+
+.unverified-settings li + li {
+  margin-top: 6px;
+}
+
+.unverified-settings li span {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
 .unverified-rank-number {
   display: inline-flex;
   align-items: center;

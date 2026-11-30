@@ -6,7 +6,28 @@ async function loadData() {
   return res.json();
 }
 
+const CAM_OFFLINE_RESULT = {
+  label: "Up to 50 demos only",
+  tsr: 90.69,
+  csr: 94.34,
+};
+
 const UNVERIFIED_ROWS = [
+  {
+    method: "Code-as-Memory (CaM)",
+    tsr: CAM_OFFLINE_RESULT.tsr,
+    csr: CAM_OFFLINE_RESULT.csr,
+    notes: "Up to 50 offline demos per task; 26 tasks × 50 held-out episodes",
+    settings: [
+      { label: "25 demos only", tsr: 82.31, csr: 91.69 },
+      CAM_OFFLINE_RESULT,
+      { label: "Up to 50 demos + 50 development rollouts", tsr: 97.77, csr: 98.15 },
+    ],
+    settingsNote: "T04 uses 32 demos and up to 32 development rollouts in the interaction setting.",
+    resultsUrl: "https://github.com/YinpeiDai/Code-as-Memory/blob/main/docs/results/robomemarena.md",
+    repoStatus: "public",
+    repoUrl: "https://github.com/YinpeiDai/Code-as-Memory",
+  },
   {
     method: "ActMem",
     tsr: 71.1,
@@ -215,6 +236,25 @@ function renderUnverifiedRank(rank) {
   return `<span class="unverified-rank-number${topClass}">${rank}</span>`;
 }
 
+function renderUnverifiedNotes(row) {
+  const notes = escapeHtml(row.notes);
+  if (!row.settings) return notes;
+
+  const settings = row.settings.map(({ label, tsr, csr }) => `
+    <li>
+      <strong>${escapeHtml(label)}</strong>
+      <span>TSR ${tsr.toFixed(2)}% · CSR ${csr.toFixed(2)}%</span>
+    </li>`).join("");
+
+  return `${notes}
+    <details class="unverified-settings">
+      <summary>All 3 CaM settings</summary>
+      <ul>${settings}</ul>
+      <p>${escapeHtml(row.settingsNote)}</p>
+      <a href="${escapeHtml(row.resultsUrl)}" target="_blank" rel="noopener noreferrer">Per-task results and protocol ↗</a>
+    </details>`;
+}
+
 function renderUnverifiedTable(metric) {
   const activeMetric = metric === "csr" ? "csr" : "tsr";
   const rows = [...UNVERIFIED_ROWS].sort((a, b) => b[activeMetric] - a[activeMetric]);
@@ -247,7 +287,7 @@ function renderUnverifiedTable(metric) {
           <td class="unverified-model">${escapeHtml(row.method)}</td>
           <td class="${tsrClasses}">${row.tsr.toFixed(2)}</td>
           <td class="${csrClasses}">${row.csr.toFixed(2)}</td>
-          <td class="unverified-note">${escapeHtml(row.notes)}</td>
+          <td class="unverified-note">${renderUnverifiedNotes(row)}</td>
           <td class="unverified-repo">${renderUnverifiedRepo(row)}</td>
         </tr>`;
     })
